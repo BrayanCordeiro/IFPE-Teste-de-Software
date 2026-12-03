@@ -3,7 +3,7 @@ const app = require('../app');
 const { sequelize } = require('../config/db');
 const User = require('../models/User');
 
-describe('Entidade usuário e cadastro (/api/register)', () => {
+describe('Testes de regressão para entidade usuário e cadastro (/api/register)', () => {
   beforeAll(async () => {
     await sequelize.sync({ force: true });
   });
@@ -16,7 +16,7 @@ describe('Entidade usuário e cadastro (/api/register)', () => {
     await sequelize.close();
   });
 
-  it('[CT-FUN-01] – Deve cadastrar um usuário com dados válidos', async () => {
+  it('[CT-REG-01] – Deve cadastrar um usuário com dados válidos', async () => {
     const response = await request(app)
       .post('/api/register')
       .send({
@@ -35,7 +35,7 @@ describe('Entidade usuário e cadastro (/api/register)', () => {
     expect(response.body.user).not.toHaveProperty('hashedPassword');
   });
 
-  it('[CT-FUN-02] – Deve rejeitar o cadastro de usuário com dados nulos ou ausentes', async () => {
+  it('[CT-REG-02] – Deve rejeitar o cadastro de usuário com dados nulos ou ausentes', async () => {
     const response = await request(app)
       .post('/api/register')
       .send({

@@ -4,36 +4,23 @@ const app = require('../app');
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 
-describe('Autenticação de usuário (/api/login)', () => {
-  beforeAll(async () => {
-    await sequelize.sync({ force: true });
+jest.mock('../models/User');
+jest.mock('bcryptjs');
+
+describe('Testes de caixa branca para autenticação de usuário (/api/login)', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
   });
 
-  beforeEach(async () => {
-    const salt = await bcrypt.genSalt(10);
-    const passHash = await bcrypt.hash('Senha123', salt);
+  it('[CT-UNI-06] – Deve rejeitar autenticação com e-mail não cadastrado', async () => {
 
-    await User.create({
-      name: 'usuarioauth',
-      email: 'usuarioauth@email.com',
-      password: passHash,
-    });
-  });
+    User.findOne.mockResolvedValue(null)
 
-  afterEach(async () => {
-    await User.destroy({ where: {} });
-  });
-
-  afterAll(async () => {
-    await sequelize.close();
-  });
-
-  it('[CT-FUN-04] – Deve rejeitar autenticação com e-mail não cadastrado', async () => {
     const response = await request(app)
       .post('/api/login')
       .send({
         email: 'inexistente@email.com',
-        password: 'Senha123',
+        password: 'hashed_password',
       });
 
     expect(response.status).toBe(401);
@@ -41,7 +28,20 @@ describe('Autenticação de usuário (/api/login)', () => {
     expect(response.body.error).toBe('Credenciais inválidas');
   });
 
-  it('[CT-FUN-05] – Deve autenticar usuário com login e senha válida', async () => {
+  it('[CT-UNI-05] – Deve autenticar usuário com login e senha válida', async () => {
+    const mockUser = {
+      id: 1,
+      email: 'usuarioauth@email.com',
+      name: 'usuarioauth',
+      password: 'Senha123',
+      loginAttempts: 0,
+      lockUntil: null,
+      update: jest.fn().mockResolvedValue(true),
+    };
+
+    User.findOne.mockResolvedValue(mockUser);
+    bcrypt.compare.mockResolvedValue(true);
+
     const response = await request(app)
       .post('/api/login')
       .send({
@@ -58,7 +58,20 @@ describe('Autenticação de usuário (/api/login)', () => {
     expect(response.body.user).not.toHaveProperty('password');
   });
 
-  it('[CT-FUN-06] – Deve rejeitar autenticação com senha inválida', async () => {
+  it('[CT-UNI-07] – Deve rejeitar autenticação com senha inválida', async () => {
+    const mockUser = {
+      id: 1,
+      name: 'usuarioauth',
+      email: 'usuarioauth@email.com',
+      password: 'hashed_password',
+      loginAttempts: 0,
+      lockUntil: null,
+      update: jest.fn().mockResolvedValue(true),
+    };
+
+    User.findOne.mockResolvedValue(mockUser);
+    bcrypt.compare.mockResolvedValue(false);
+
     const response = await request(app)
       .post('/api/login')
       .send({
@@ -68,6 +81,30 @@ describe('Autenticação de usuário (/api/login)', () => {
 
     expect(response.status).toBe(401);
     expect(response.body).toHaveProperty('error');
-    expect(response.body.error).toBe('Credenciais inválidas');
+    expect(response.body.error).toContain('Tentativas restantes: 2');
+  });
+
+  it('[CT-UNI-09] - deve rejeitar com 429', async () => {
+    const futureDate = new Date(Date.now() + 10 * 60 * 1000); // +10 minutos
+    const mockUser = {
+      id: 1,
+      name: 'usuarioauth',
+      email: 'usuarioauth@email.com',
+      password: 'hashed_password',
+      loginAttempts: 3,
+      lockUntil: futureDate,
+      update: jest.fn(),
+    };
+
+    User.findOne.mockResolvedValue(mockUser);
+
+    const res = await request(app)
+      .post('/api/login')
+      .send({ email: 'usuarioauth@email.com', password: 'hashed_password' });
+
+    expect(res.status).toBe(429);
+    expect(res.body.error).toContain('Conta temporariamente bloqueada');
+    expect(bcrypt.compare).not.toHaveBeenCalled(); // não deve nem checar a senha
+    expect(mockUser.update).not.toHaveBeenCalled();
   });
 });
