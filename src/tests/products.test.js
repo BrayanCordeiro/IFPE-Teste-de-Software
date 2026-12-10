@@ -3,7 +3,7 @@ const app = require('../app');
 const { sequelize } = require('../config/db');
 const Product = require('../models/Product');
 
-describe('Catálogo de Produtos (/api/products)', () => {
+describe('Testes funcionais e de aceitação para catálogo de Produtos (/api/products)', () => {
   beforeAll(async () => {
     await sequelize.sync({ force: true });
   });
@@ -16,7 +16,7 @@ describe('Catálogo de Produtos (/api/products)', () => {
     await sequelize.close();
   });
 
-  it('[CT-FUN-07] – Deve criar um produto com dados válidos', async () => {
+  it('[CT-FUN-07, CT-ACE-03] – Deve criar um produto com dados válidos', async () => {
     const response = await request(app)
       .post('/api/products')
       .send({
@@ -32,7 +32,7 @@ describe('Catálogo de Produtos (/api/products)', () => {
     expect(response.body.product.name).toBe('Monitor Gamer 27');
   });
 
-  it('[CT-FUN-08] – Deve rejeitar criação de produto sem campos obrigatórios', async () => {
+  it('[CT-FUN-08, CT-ACE-03] – Deve rejeitar criação de produto sem campos obrigatórios', async () => {
     const response = await request(app)
       .post('/api/products')
       .send({});
@@ -41,7 +41,7 @@ describe('Catálogo de Produtos (/api/products)', () => {
     expect(response.body).toHaveProperty('error', 'Erro ao criar produto');
   });
 
-  it('[CT-FUN-09] – Deve listar todos os produtos cadastrados', async () => {
+  it('[CT-ACE-02] – Deve listar todos os produtos cadastrados', async () => {
     await Product.bulkCreate([
       { name: 'Teclado Mecânico', price: 350.00, category: 'Periféricos' },
       { name: 'Mouse Gamer', price: 199.90, category: 'Periféricos' },

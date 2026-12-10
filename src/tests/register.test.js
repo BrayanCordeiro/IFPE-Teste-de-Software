@@ -49,7 +49,7 @@ describe('Testes de regressão para entidade usuário e cadastro (/api/register)
     expect(response.body.error).toBe('Todos os campos são obrigatórios');
   });
 
-  it('[CT-FUN-03] – Deve rejeitar cadastro com e-mail já existente', async () => {
+  it('[CT-REG-03] – Deve rejeitar cadastro com e-mail já existente', async () => {
     await User.create({
       name: 'Primeiro Usuario',
       email: 'duplicado@email.com',
