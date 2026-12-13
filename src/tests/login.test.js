@@ -12,6 +12,38 @@ describe('Testes de caixa branca para autenticação de usuário (/api/login)', 
     jest.clearAllMocks();
   });
 
+  it('[PE-LOGIN-04] – Deve rejeitar autenticação com e-mail ausente', async () => {
+
+    User.findOne.mockResolvedValue(null)
+
+    const response = await request(app)
+      .post('/api/login')
+      .send({
+        email: null,
+        password: 'hashed_password',
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toHaveProperty('error');
+    expect(response.body.error).toBe('Credenciais inválidas');
+  });
+
+  it('[PE-LOGIN-04] – Deve rejeitar autenticação com senha ausente', async () => {
+
+    User.findOne.mockResolvedValue(null)
+
+    const response = await request(app)
+      .post('/api/login')
+      .send({
+        email: 'qualquer@email.com',
+        password: null,
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toHaveProperty('error');
+    expect(response.body.error).toBe('Credenciais inválidas');
+  });
+
   it('[CT-UNI-06] – Deve rejeitar autenticação com e-mail não cadastrado', async () => {
 
     User.findOne.mockResolvedValue(null)

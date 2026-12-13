@@ -16,6 +16,45 @@ describe('Testes funcionais e de aceitação para catálogo de Produtos (/api/pr
     await sequelize.close();
   });
 
+  it('[PE-PROD-04] – Deve rejeitar criar um produto com nome fora do padrão', async () => {
+    const response = await request(app)
+      .post('/api/products')
+      .send({
+        name: 'computador gamer ultra potente com placa de vídeo RTX 4090 e processador Intel Core i9 de última geração',
+        price: 1299.90,
+        category: 'Eletrônicos',
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toHaveProperty('error', 'Erro ao criar produto');
+  });
+
+  it('[PE-PROD-06] – Deve rejeitar criar um produto com preço negativo', async () => {
+    const response = await request(app)
+      .post('/api/products')
+      .send({
+        name: 'computador gamer',
+        price: -5299.90,
+        category: 'informática',
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toHaveProperty('error', 'Erro ao criar produto');
+  });
+
+  it('[PE-PROD-08] – Deve rejeitar criar um produto com categoria fora do padrão', async () => {
+    const response = await request(app)
+      .post('/api/products')
+      .send({
+        name: 'computador gamer',
+        price: 5299.90,
+        category: 'categoria inválida pois possui mais do que os 100 caracteres permitidos e que não deve ser aceita como cadastrada pelo sistema',
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toHaveProperty('error', 'Erro ao criar produto');
+  });
+
   it('[CT-FUN-07, CT-ACE-03] – Deve criar um produto com dados válidos', async () => {
     const response = await request(app)
       .post('/api/products')

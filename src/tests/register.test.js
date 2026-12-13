@@ -68,4 +68,49 @@ describe('Testes de regressão para entidade usuário e cadastro (/api/register)
     expect(response.body).toHaveProperty('error');
     expect(response.body.error).toBe('E-mail já cadastrado');
   });
+
+  it('[PE-USR-05] – Deve rejeitar cadastro com nome menor do que o permitido', async () => {
+
+    const response = await request(app)
+      .post('/api/register')
+      .send({
+        name: 'A',
+        email: 'A@email.com',
+        password: 'Senha123',
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toHaveProperty('error');
+    expect(response.body.error).toBe('O nome deve ter entre 2 e 100 caracteres');
+  });
+
+  it('[PE-USR-05] – Deve rejeitar cadastro com nome maior do que o permitido', async () => {
+
+    const response = await request(app)
+      .post('/api/register')
+      .send({
+        name: 'nome'.repeat(26),
+        email: 'nomegrandedemais@email.com',
+        password: 'Senha123',
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toHaveProperty('error');
+    expect(response.body.error).toBe('O nome deve ter entre 2 e 100 caracteres');
+  });
+
+  it('[PE-USR-06] – Deve rejeitar cadastro com email fora do padrao', async () => {
+
+    const response = await request(app)
+      .post('/api/register')
+      .send({
+        name: 'usuariosememailcorreto',
+        email: 'emailcomformatoinvalido',
+        password: 'Senha123',
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toHaveProperty('error');
+    expect(response.body.error).toBe('O e-mail não está no formato correto');
+  });
 });

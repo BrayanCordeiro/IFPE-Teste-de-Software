@@ -16,6 +16,102 @@ describe('Catálogo de Ofertas (/api/offers)', () => {
     await sequelize.close();
   });
 
+  it('[PE-OFFR-04] – Deve rejeitar criar uma oferta com nome maior do que o permitido', async () => {
+    const response = await request(app)
+      .post('/api/offers')
+      .send({
+        name: 'SSD NVMe 1TB com desempenho excepcional, ideal para gamers e profissionais que buscam o máximo em armazenamento.',
+        price: 399.90,
+        originalPrice: 550.00,
+        discount: '-27%',
+        category: 'Hardware',
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.success).toBe(false);
+    expect(response.body.offer).toHaveProperty('error');
+  });
+
+  it('[PE-OFFR-06] – Deve rejeitar criar uma oferta com preço negativo', async () => {
+    const response = await request(app)
+      .post('/api/offers')
+      .send({
+        name: 'SSD NVMe 2TB.',
+        price: -499.90,
+        originalPrice: 1000.00,
+        discount: '-50%',
+        category: 'Hardware',
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body.success).toBe(false);
+      expect(response.body.offer).toHaveProperty('error');
+  });
+
+  it('[PE-OFFR-08] – Deve rejeitar criar uma oferta com preço original negativo', async () => {
+    const response = await request(app)
+      .post('/api/offers')
+      .send({
+        name: 'SSD NVMe 2TB.',
+        price: 499.90,
+        originalPrice: -1000.00,
+        discount: '-50%',
+        category: 'Hardware',
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body.success).toBe(false);
+      expect(response.body.offer).toHaveProperty('error');
+  });
+
+  it('[PE-OFFR-10] – Deve rejeitar criar uma oferta operador de desconto inválido', async () => {
+    const response = await request(app)
+      .post('/api/offers')
+      .send({
+        name: 'SSD NVMe 2TB.',
+        price: 499.90,
+        originalPrice: 1000.00,
+        discount: '+50%',
+        category: 'Hardware',
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body.success).toBe(false);
+      expect(response.body.offer).toHaveProperty('error');
+  });
+
+  it('[PE-OFFR-11] – Deve rejeitar criar uma oferta desconto maior do que o permitido', async () => {
+    const response = await request(app)
+      .post('/api/offers')
+      .send({
+        name: 'SSD NVMe 2TB.',
+        price: 499.90,
+        originalPrice: 1000.00,
+        discount: '-101%',
+        category: 'Hardware',
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body.success).toBe(false);
+      expect(response.body.offer).toHaveProperty('error');
+  });
+
+  it('[PE-OFFR-13] – Deve rejeitar criar uma oferta categoria maior que o permitido', async () => {
+    const response = await request(app)
+      .post('/api/offers')
+      .send({
+        name: 'SSD NVMe 2TB.',
+        price: 499.90,
+        originalPrice: 1000.00,
+        discount: '-50%',
+        category: 'categoria inválida pois possui mais do que os 100 caracteres permitidos e que não deve ser aceita como cadastrada pelo sistema',
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body.success).toBe(false);
+      expect(response.body.offer).toHaveProperty('error');
+  });
+
   it('[CT-FUN-14] – Deve criar uma oferta promocional válida', async () => {
     const response = await request(app)
       .post('/api/offers')
