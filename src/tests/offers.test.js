@@ -20,7 +20,7 @@ describe('Catálogo de Ofertas (/api/offers)', () => {
     const response = await request(app)
       .post('/api/offers')
       .send({
-        name: 'SSD NVMe 1TB com desempenho excepcional, ideal para gamers e profissionais que buscam o máximo em armazenamento.',
+        name: 'SSD NVMe 1TB com desempenho excepcional, ideal para gamers e profissionais que buscam o máximo em armazenamento e performance.',
         price: 399.90,
         originalPrice: 550.00,
         discount: '-27%',
@@ -28,8 +28,8 @@ describe('Catálogo de Ofertas (/api/offers)', () => {
       });
 
     expect(response.status).toBe(400);
-    expect(response.body.success).toBe(false);
-    expect(response.body.offer).toHaveProperty('error');
+    expect(response.body.error).toBe('Erro ao criar oferta');
+    expect(response.body.details).toBe('Validation error: O nome da oferta deve ter entre 2 e 120 caracteres');
   });
 
   it('[PE-OFFR-06] – Deve rejeitar criar uma oferta com preço negativo', async () => {
@@ -44,8 +44,8 @@ describe('Catálogo de Ofertas (/api/offers)', () => {
       });
 
       expect(response.status).toBe(400);
-      expect(response.body.success).toBe(false);
-      expect(response.body.offer).toHaveProperty('error');
+      expect(response.body.error).toBe('Erro ao criar oferta');
+      expect(response.body.details).toBe('Validation error: O preço não pode ser negativo');
   });
 
   it('[PE-OFFR-08] – Deve rejeitar criar uma oferta com preço original negativo', async () => {
@@ -60,8 +60,8 @@ describe('Catálogo de Ofertas (/api/offers)', () => {
       });
 
       expect(response.status).toBe(400);
-      expect(response.body.success).toBe(false);
-      expect(response.body.offer).toHaveProperty('error');
+      expect(response.body.error).toBe('Erro ao criar oferta');
+      expect(response.body.details).toBe('Validation error: O preço original não pode ser negativo');
   });
 
   it('[PE-OFFR-10] – Deve rejeitar criar uma oferta operador de desconto inválido', async () => {
@@ -76,8 +76,8 @@ describe('Catálogo de Ofertas (/api/offers)', () => {
       });
 
       expect(response.status).toBe(400);
-      expect(response.body.success).toBe(false);
-      expect(response.body.offer).toHaveProperty('error');
+      expect(response.body.error).toBe('Erro ao criar oferta');
+      expect(response.body.details).toBe('Validation error: O desconto não pode conter operador positivo');
   });
 
   it('[PE-OFFR-11] – Deve rejeitar criar uma oferta desconto maior do que o permitido', async () => {
@@ -92,8 +92,8 @@ describe('Catálogo de Ofertas (/api/offers)', () => {
       });
 
       expect(response.status).toBe(400);
-      expect(response.body.success).toBe(false);
-      expect(response.body.offer).toHaveProperty('error');
+      expect(response.body.error).toBe('Erro ao criar oferta');
+      expect(response.body.details).toBe('Validation error: O desconto aplicado não deve ser maior do que 100%');
   });
 
   it('[PE-OFFR-13] – Deve rejeitar criar uma oferta categoria maior que o permitido', async () => {
@@ -104,12 +104,12 @@ describe('Catálogo de Ofertas (/api/offers)', () => {
         price: 499.90,
         originalPrice: 1000.00,
         discount: '-50%',
-        category: 'categoria inválida pois possui mais do que os 100 caracteres permitidos e que não deve ser aceita como cadastrada pelo sistema',
+        category: 'categoria inválida pois possui mais do que os 60 caracteres permitidos.',
       });
 
       expect(response.status).toBe(400);
-      expect(response.body.success).toBe(false);
-      expect(response.body.offer).toHaveProperty('error');
+      expect(response.body.error).toBe('Erro ao criar oferta');
+      expect(response.body.details).toBe('Validation error: O nome da categoria deve ter entre 2 e 60 caracteres');
   });
 
   it('[CT-FUN-14] – Deve criar uma oferta promocional válida', async () => {
