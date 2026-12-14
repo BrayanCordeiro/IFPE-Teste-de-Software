@@ -20,13 +20,14 @@ describe('Testes funcionais e de aceitação para catálogo de Produtos (/api/pr
     const response = await request(app)
       .post('/api/products')
       .send({
-        name: 'computador gamer ultra potente com placa de vídeo RTX 4090 e processador Intel Core i9 de última geração',
+        name: 'computador gamer ultra potente com placa de vídeo RTX 4090 e processador Intel Core i9 de última geração para jogos e aplicações de alto desempenho.',
         price: 1299.90,
         category: 'Eletrônicos',
       });
 
     expect(response.status).toBe(400);
-    expect(response.body).toHaveProperty('error', 'Erro ao criar produto');
+    expect(response.body.error).toBe('Erro ao criar produto');
+    expect(response.body.details).toBe('Validation error: O nome do produto deve ter entre 2 e 120 caracteres');
   });
 
   it('[PE-PROD-06] – Deve rejeitar criar um produto com preço negativo', async () => {
@@ -35,11 +36,12 @@ describe('Testes funcionais e de aceitação para catálogo de Produtos (/api/pr
       .send({
         name: 'computador gamer',
         price: -5299.90,
-        category: 'informática',
+        category: 'Eletrônicos',
       });
 
     expect(response.status).toBe(400);
-    expect(response.body).toHaveProperty('error', 'Erro ao criar produto');
+    expect(response.body.error).toBe('Erro ao criar produto');
+    expect(response.body.details).toBe('Validation error: O preço não pode ser negativo');
   });
 
   it('[PE-PROD-08] – Deve rejeitar criar um produto com categoria fora do padrão', async () => {
@@ -48,11 +50,12 @@ describe('Testes funcionais e de aceitação para catálogo de Produtos (/api/pr
       .send({
         name: 'computador gamer',
         price: 5299.90,
-        category: 'categoria inválida pois possui mais do que os 100 caracteres permitidos e que não deve ser aceita como cadastrada pelo sistema',
+        category: 'categoria inválida pois possui mais do que os 60 caracteres permitidos.',
       });
 
     expect(response.status).toBe(400);
-    expect(response.body).toHaveProperty('error', 'Erro ao criar produto');
+    expect(response.body.error).toBe('Erro ao criar produto');
+    expect(response.body.details).toBe('Validation error: O nome da categoria deve ter entre 2 e 60 caracteres');
   });
 
   it('[CT-FUN-07, CT-ACE-03] – Deve criar um produto com dados válidos', async () => {
