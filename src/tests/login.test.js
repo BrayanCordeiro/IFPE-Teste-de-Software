@@ -25,7 +25,7 @@ describe('Testes de caixa branca para autenticação de usuário (/api/login)', 
 
     expect(response.status).toBe(400);
     expect(response.body).toHaveProperty('error');
-    expect(response.body.error).toBe('Credenciais inválidas');
+    expect(response.body.error).toBe('Preencha email e senha corretamente');
   });
 
   it('[PE-LOGIN-04] – Deve rejeitar autenticação com senha ausente', async () => {
@@ -41,7 +41,7 @@ describe('Testes de caixa branca para autenticação de usuário (/api/login)', 
 
     expect(response.status).toBe(400);
     expect(response.body).toHaveProperty('error');
-    expect(response.body.error).toBe('Credenciais inválidas');
+    expect(response.body.error).toBe('Preencha email e senha corretamente');
   });
 
   it('[CT-UNI-06] – Deve rejeitar autenticação com e-mail não cadastrado', async () => {

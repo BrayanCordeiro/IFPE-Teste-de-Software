@@ -36,13 +36,21 @@ router.post('/register', async (req, res) => {
       user: { id: user.id, name: user.name, email: user.email } 
     });
   } catch (error) {
-    res.status(500).json({ error: 'Erro no servidor ao registrar usuário', details: error.message });
+    res.status(400).json({ error: 'Erro ao cadastrar usuario', details: error.message });
   }
 });
 
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json(
+        {
+          error: 'Preencha email e senha corretamente'
+        }
+      );
+    }
 
     const user = await User.findOne({ where: { email } });
 

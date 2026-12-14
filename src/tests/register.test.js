@@ -81,7 +81,8 @@ describe('Testes de regressão para entidade usuário e cadastro (/api/register)
 
     expect(response.status).toBe(400);
     expect(response.body).toHaveProperty('error');
-    expect(response.body.error).toBe('O nome deve ter entre 2 e 100 caracteres');
+    expect(response.body.error).toBe('Erro ao cadastrar usuario');
+    expect(response.body.details).toBe('Validation error: O nome do usuario deve ter entre 2 e 100 caracteres');
   });
 
   it('[PE-USR-05] – Deve rejeitar cadastro com nome maior do que o permitido', async () => {
@@ -96,7 +97,8 @@ describe('Testes de regressão para entidade usuário e cadastro (/api/register)
 
     expect(response.status).toBe(400);
     expect(response.body).toHaveProperty('error');
-    expect(response.body.error).toBe('O nome deve ter entre 2 e 100 caracteres');
+    expect(response.body.error).toBe('Erro ao cadastrar usuario');
+    expect(response.body.details).toBe('Validation error: O nome do usuario deve ter entre 2 e 100 caracteres');
   });
 
   it('[PE-USR-06] – Deve rejeitar cadastro com email fora do padrao', async () => {
@@ -111,6 +113,7 @@ describe('Testes de regressão para entidade usuário e cadastro (/api/register)
 
     expect(response.status).toBe(400);
     expect(response.body).toHaveProperty('error');
-    expect(response.body.error).toBe('O e-mail não está no formato correto');
+    expect(response.body.error).toBe('Erro ao cadastrar usuario');
+    expect(response.body.details).toBe('Validation error: O e-mail não está no formato correto');
   });
 });
